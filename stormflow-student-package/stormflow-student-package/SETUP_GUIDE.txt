@@ -1,0 +1,146 @@
+========================================================================
+STORMFLOW NOTEBOOKS - QUICK SETUP GUIDE
+========================================================================
+
+Welcome! This is a self-contained package for learning weather nowcasting
+with deep learning. Follow these steps to get started.
+
+========================================================================
+STEP 1: VERIFY PYTHON INSTALLATION
+========================================================================
+
+Open a terminal/command prompt and check your Python version:
+
+    python --version
+
+You need Python 3.8 or higher. If you don't have it:
+- Windows/Mac: Download from https://www.python.org/downloads/
+- Linux: sudo apt install python3 python3-pip
+
+========================================================================
+STEP 2: INSTALL DEPENDENCIES
+========================================================================
+
+Navigate to this folder in your terminal:
+
+    cd path/to/stormflow-student-package
+
+Then install all required Python packages:
+
+    pip install -r requirements.txt
+
+This will install PyTorch, Jupyter, NumPy, and other dependencies.
+It may take 5-10 minutes depending on your internet speed.
+
+ALTERNATIVE (using conda):
+    conda create -n stormflow python=3.9
+    conda activate stormflow
+    pip install -r requirements.txt
+
+========================================================================
+STEP 3: LAUNCH JUPYTER NOTEBOOK
+========================================================================
+
+From this folder, run:
+
+    jupyter notebook
+
+Your browser will open with the Jupyter interface.
+
+========================================================================
+STEP 4: TEST YOUR SETUP
+========================================================================
+
+In Jupyter, navigate to:
+
+    notebooks/00_Quickstart_Smoke.ipynb
+
+Run all cells (Cell → Run All). If it completes without errors,
+you're ready to go!
+
+========================================================================
+STEP 5: START LEARNING
+========================================================================
+
+Recommended order:
+1. 01_SEVIR_Catalog_Filter_and_Sync.ipynb  (data exploration)
+2. 02_SEVIR_VIL_Read_and_Visualize.ipynb   (visualization)
+3. 04_Fuse_SEVIR_and_MRMS.ipynb            (first model)
+4. 06_Multimodal_Nowcasting_SEVIR.ipynb    (multimodal learning)
+5. 07_A_Advanced_Synthetic_Radar.ipynb     (advanced techniques)
+
+========================================================================
+DATA DOWNLOAD
+========================================================================
+
+You DON'T need to manually download data! Each notebook automatically
+downloads what it needs from AWS S3 (no credentials required).
+
+Expected downloads:
+- SEVIR_CATALOG.csv: ~10 MB
+- VIL radar data: ~4 GB
+- Satellite data (IR069, IR107): ~5 GB
+
+Total: ~10-15 GB (make sure you have space!)
+
+========================================================================
+TROUBLESHOOTING
+========================================================================
+
+Problem: "ModuleNotFoundError: No module named 'torch'"
+Fix: pip install torch torchvision
+
+Problem: "Jupyter notebook not found"
+Fix: pip install jupyter notebook
+
+Problem: Kernel crashes during training
+Fix: Reduce batch size or resolution in notebook (see comments)
+
+Problem: Download fails (403 or 404 error)
+Fix: Check internet connection, re-run download cell
+
+Problem: "ImportError: No module named 'utils'"
+Fix: Make sure you're in the notebooks/ folder when running
+
+========================================================================
+SYSTEM REQUIREMENTS
+========================================================================
+
+Minimum:
+- 8 GB RAM
+- CPU (works without GPU)
+- 15 GB free disk space
+
+Recommended:
+- 16 GB RAM
+- NVIDIA GPU with 6+ GB VRAM
+- 30 GB free disk space
+
+========================================================================
+GETTING HELP
+========================================================================
+
+1. Read the README.md file (detailed documentation)
+2. Check notebook markdown cells for explanations
+3. Review modelinfo.md for model architecture details
+4. Ask your instructor if provided this package for a course
+
+========================================================================
+PACKAGE CONTENTS
+========================================================================
+
+stormflow-student-package/
+├── README.md                 # Detailed documentation
+├── SETUP_GUIDE.txt          # This file - quick setup
+├── requirements.txt         # Python dependencies
+├── notebooks/               # 10 Jupyter notebooks (00-07A + 08)
+├── utils/                   # Helper utilities
+└── data/                    # Data folder (initially empty)
+
+========================================================================
+
+Ready to start? Run: jupyter notebook
+
+Happy learning! 🌩️⚡🌧️
+
+========================================================================

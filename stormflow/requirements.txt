@@ -1,0 +1,12 @@
+typer
+rich
+fsspec
+s3fs
+pandas
+numpy
+h5py
+xarray
+pyproj
+matplotlib
+dask
+scipy

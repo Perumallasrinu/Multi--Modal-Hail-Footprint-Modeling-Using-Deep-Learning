@@ -1,0 +1,1124 @@
+{
+  "project": {
+    "name": "Multimodal AI for Severe Weather Analysis",
+    "version": "2.0",
+    "description": "Transformer-based system for probabilistic hail intensity prediction using multimodal weather data",
+    "repository": "https://github.com/severe-weather-ai/hail-prediction",
+    "license": "MIT",
+    "primary_goals": [
+      "Create probabilistic hail size maps (1-6 inch thresholds)",
+      "Implement hierarchical vision transformers with cross-modal attention",
+      "Build educational blog series with code tutorials",
+      "Deploy production-ready prediction system with 45-minute lead time"
+    ],
+    "impact_metrics": {
+      "economic_benefit": "$1B annual savings",
+      "lead_time_improvement": "45 minutes (vs current 20)",
+      "skill_improvement": "25-60% over operational models"
+    }
+  },
+  
+  "environment_specification": {
+    "python_version": "3.9.16",
+    "cuda_version": "11.8",
+    "dependencies": {
+      "pytorch": "2.0.1",
+      "torchvision": "0.15.2",
+      "pytorch-cuda": "11.8",
+      "cudnn": "8.9.2.26",
+      "numpy": "1.24.3",
+      "pandas": "2.0.3",
+      "xarray": "2023.6.0",
+      "h5py": "3.9.0",
+      "netcdf4": "1.6.4",
+      "matplotlib": "3.7.2",
+      "cartopy": "0.21.1",
+      "jupyterlab": "4.0.3",
+      "ipywidgets": "8.0.7",
+      "tqdm": "4.65.0",
+      "pip": {
+        "timm": "0.9.2",
+        "einops": "0.6.1",
+        "gradio": "3.39.0",
+        "shap": "0.42.1",
+        "tensorboard": "2.13.0",
+        "pytest": "7.4.0",
+        "pytest-cov": "4.1.0",
+        "black": "23.7.0",
+        "flake8": "6.0.0",
+        "pre-commit": "3.3.3"
+      }
+    },
+    "hardware_requirements": {
+      "minimum": {
+        "gpu": "NVIDIA RTX 3080 (10GB)",
+        "ram": "32GB",
+        "storage": "1TB SSD"
+      },
+      "recommended": {
+        "gpu": "NVIDIA A100 (40GB)",
+        "ram": "64GB",
+        "storage": "2TB NVMe SSD"
+      }
+    }
+  },
+  
+  "directory_structure": {
+    "root": "/data/severe_weather",
+    "layout": {
+      "raw/": {
+        "description": "Original downloaded data (READ ONLY after download)",
+        "subdirs": {
+          "sevir/": "SEVIR HDF5 files",
+          "mrms/": "MRMS MESH NetCDF files",
+          "nexrad/": "NEXRAD Level II data (future)",
+          "goes/": "GOES satellite data (future)",
+          "spc_reports/": "Storm Prediction Center CSV reports"
+        }
+      },
+      "processed/": {
+        "description": "Preprocessed ML-ready data",
+        "subdirs": {
+          "train/": "70% of data",
+          "val/": "15% of data",
+          "test/": "15% of data"
+        }
+      },
+      "models/": {
+        "description": "Model artifacts",
+        "subdirs": {
+          "checkpoints/": "PyTorch .pth files",
+          "onnx/": "ONNX exports",
+          "configs/": "Model configuration JSONs"
+        }
+      },
+      "logs/": "Training logs, TensorBoard files",
+      "figures/": "Generated plots and visualizations"
+    }
+  },
+  
+  "development_phases": {
+    "phase_0": {
+      "name": "Environment Setup & Data Acquisition",
+      "duration": "1 week",
+      "tasks": [
+        {
+          "id": "T0.1",
+          "name": "Development Environment Setup",
+          "description": "Set up Python environment with exact versions per dev guide",
+          "implementation": {
+            "type": "script",
+            "filename": "setup_environment.py",
+            "code_template": {
+              "imports": [
+                "import os",
+                "import subprocess",
+                "import sys",
+                "import yaml",
+                "import torch"
+              ],
+              "functions": [
+                {
+                  "name": "create_conda_env",
+                  "description": "Create conda environment from environment_exact.yml",
+                  "params": ["env_file: str = 'environment_exact.yml'"],
+                  "returns": "bool",
+                  "implementation_notes": [
+                    "Use exact versions: Python 3.9.16, PyTorch 2.0.1",
+                    "Install CUDA 11.8 dependencies",
+                    "Verify all imports after installation"
+                  ]
+                },
+                {
+                  "name": "verify_installation",
+                  "description": "Comprehensive installation verification from dev guide",
+                  "params": [],
+                  "returns": "dict",
+                  "implementation_notes": [
+                    "Check Python version == '3.9.16'",
+                    "Check PyTorch version == '2.0.1'",
+                    "Verify CUDA availability and GPU memory > 10GB",
+                    "Test tensor allocation on GPU",
+                    "Run memory stress test with (4, 4, 12, 256, 256) tensor"
+                  ]
+                }
+              ]
+            }
+          },
+          "testing": {
+            "unit_tests": ["test_environment_versions", "test_gpu_availability"],
+            "validation": "All checks must show green checkmarks"
+          }
+        },
+        {
+          "id": "T0.2",
+          "name": "Directory Structure Creation",
+          "description": "Create exact directory structure per dev guide",
+          "implementation": {
+            "type": "script",
+            "filename": "create_directory_structure.py",
+            "code_template": {
+              "functions": [
+                {
+                  "name": "create_project_structure",
+                  "params": ["base_path: str = '/data/severe_weather'"],
+                  "implementation_notes": [
+                    "Create all directories as specified in directory_structure",
+                    "Set permissions to 755",
+                    "Create DIRECTORY_MAP.md file"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "T0.3",
+          "name": "SEVIR Dataset Setup",
+          "description": "Clone SEVIR repository and verify access",
+          "implementation": {
+            "type": "script",
+            "filename": "setup_sevir.py",
+            "code_template": {
+              "functions": [
+                {
+                  "name": "clone_sevir_repo",
+                  "params": [],
+                  "command": "git clone https://github.com/MIT-AI-Accelerator/neurips-2020-sevir.git"
+                },
+                {
+                  "name": "verify_sevir_structure",
+                  "params": ["sevir_path: str"],
+                  "returns": "dict",
+                  "implementation_notes": [
+                    "Check for keys: vil, vis, ir069, ir107, lght",
+                    "Verify 15,000 events available",
+                    "Check spatial resolution: 384km × 384km at 1km",
+                    "Verify temporal: 4 hours at 5-minute intervals"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "T0.4",
+          "name": "MRMS MESH Pipeline Setup",
+          "description": "Set up MRMS MESH data access from Iowa State",
+          "implementation": {
+            "type": "module",
+            "filename": "data/mrms_downloader.py",
+            "code_template": {
+              "imports": [
+                "import requests",
+                "import xarray as xr",
+                "from datetime import datetime, timedelta",
+                "from pathlib import Path"
+              ],
+              "classes": [
+                {
+                  "name": "MRMSDownloader",
+                  "description": "Download MRMS MESH data for ground truth",
+                  "attributes": [
+                    "base_url: str = 'https://mtarchive.geol.iastate.edu'",
+                    "cache_dir: Path",
+                    "resolution: str = '1km'",
+                    "update_rate: str = '2min'"
+                  ],
+                  "methods": [
+                    {
+                      "name": "download_date_range",
+                      "params": ["start_date: datetime", "end_date: datetime"],
+                      "returns": "List[Path]",
+                      "implementation_notes": [
+                        "Download MESH product specifically",
+                        "Handle missing files gracefully",
+                        "Verify 1km resolution, 2-minute updates"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    
+    "phase_1": {
+      "name": "Data Pipeline & Preprocessing",
+      "duration": "2-3 weeks",
+      "tasks": [
+        {
+          "id": "T1.1",
+          "name": "SEVIR-MRMS Unified Dataset",
+          "description": "Align SEVIR events with MRMS MESH ground truth",
+          "implementation": {
+            "type": "module",
+            "filename": "src/data/unified_dataset.py",
+            "code_template": {
+              "header": "Task ID: T1.1\nModule: data.unified_dataset\nDescription: Align SEVIR events with MRMS MESH data",
+              "imports": [
+                "import logging",
+                "import h5py",
+                "import numpy as np",
+                "import xarray as xr",
+                "from typing import Dict, List, Tuple, Optional",
+                "from dataclasses import dataclass",
+                "import torch",
+                "from torch.utils.data import Dataset",
+                "from datetime import timedelta"
+              ],
+              "constants": {
+                "DEFAULT_SPATIAL_TOLERANCE_KM": 50,
+                "DEFAULT_TEMPORAL_TOLERANCE_MIN": 10,
+                "HAIL_THRESHOLDS_INCHES": "[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]",
+                "SEVIR_CHANNELS": {
+                  "radar": "vil",
+                  "ir069": "ir069",
+                  "ir107": "ir107",
+                  "visible": "vis",
+                  "lightning": "lght"
+                }
+              },
+              "classes": [
+                {
+                  "name": "EventAlignment",
+                  "description": "Align SEVIR events with MRMS MESH data (White Paper Section 5.2)",
+                  "attributes": [
+                    "sevir_path: Path",
+                    "mrms_path: Path",
+                    "spatial_tolerance_km: float = 50",
+                    "temporal_tolerance_min: int = 10"
+                  ],
+                  "methods": [
+                    {
+                      "name": "find_mrms_match",
+                      "params": ["sevir_event: dict"],
+                      "returns": "Optional[xr.Dataset]",
+                      "implementation_notes": [
+                        "Extract event time, lat, lon bounds from SEVIR metadata",
+                        "Create temporal window using timedelta(minutes=10)",
+                        "Search MRMS files within temporal window",
+                        "Project to common Lambert grid (center_lat=35.0, center_lon=-97.0)",
+                        "Crop MRMS to event spatial bounds with 50km tolerance",
+                        "Handle missing data by returning None (not crashing)",
+                        "Log all alignment attempts for debugging"
+                      ]
+                    },
+                    {
+                      "name": "create_hail_labels",
+                      "params": ["mesh_data: xr.Dataset"],
+                      "returns": "np.ndarray",
+                      "implementation_notes": [
+                        "Convert MESH from mm to inches (divide by 25.4)",
+                        "Create binary masks for thresholds [1, 2, 3, 4, 5, 6] inches",
+                        "Return shape (6, H, W) where H,W match SEVIR grid",
+                        "Use weighted focal loss weights [1, 2, 5, 10, 25, 50]"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "SEVIRMRMSDataset",
+                  "description": "PyTorch Dataset per White Paper Section 5.2.1",
+                  "inherits": "torch.utils.data.Dataset",
+                  "attributes": [
+                    "sevir_file: h5py.File",
+                    "mrms_labels: Dict[str, np.ndarray]",
+                    "sequence_length: int = 12  # 1 hour at 5-min intervals",
+                    "prediction_offset: int = 6  # 30 minutes ahead",
+                    "normalization: dict"
+                  ],
+                  "methods": [
+                    {
+                      "name": "__getitem__",
+                      "params": ["idx: int"],
+                      "returns": "Dict[str, torch.Tensor]",
+                      "implementation_notes": [
+                        "Extract 12 timesteps of radar (vil channel)",
+                        "Extract satellite channels (ir069, ir107, vis)",
+                        "Extract lightning density sequence",
+                        "Normalize: Radar dBZ to [0,1] with 0-75 dBZ range",
+                        "Normalize: Satellite brightness temp standardization",
+                        "Normalize: Lightning log transform + standardization",
+                        "Return dict with keys: radar, satellite, lightning, env, labels"
+                      ]
+                    },
+                    {
+                      "name": "get_sample_weights",
+                      "params": [],
+                      "returns": "np.ndarray",
+                      "implementation_notes": [
+                        "Calculate max hail size per sample",
+                        "Weight inversely by frequency",
+                        "Use curriculum learning schedule from white paper",
+                        "Weeks 1-2: emphasize 1-2 inch hail",
+                        "Weeks 3-4: add 3 inch hail",
+                        "Weeks 5-6: include rare 4+ inch events"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "testing": {
+            "unit_tests": [
+              "test_find_mrms_match_exact_match",
+              "test_find_mrms_match_temporal_offset",
+              "test_find_mrms_match_spatial_tolerance", 
+              "test_find_mrms_match_missing_data",
+              "test_sevir_channel_keys",
+              "test_normalization_ranges"
+            ],
+            "coverage_requirement": "80%",
+            "performance_tests": [
+              "test_loading_speed_under_100ms",
+              "test_memory_usage_under_1gb_per_sample"
+            ]
+          }
+        },
+        {
+          "id": "T1.2",
+          "name": "Progress Tracking System",
+          "description": "Implement progress tracker from dev guide",
+          "implementation": {
+            "type": "module",
+            "filename": "src/utils/progress_tracker.py",
+            "code_template": {
+              "classes": [
+                {
+                  "name": "ProgressTracker",
+                  "methods": [
+                    {
+                      "name": "__init__",
+                      "params": ["spec_file: str = 'severe_weather_dev_spec.json'"]
+                    },
+                    {
+                      "name": "mark_task_complete",
+                      "params": ["task_id: str"],
+                      "implementation_notes": [
+                        "Update progress.json with timestamp",
+                        "Verify all tests passing before marking complete",
+                        "Check coverage > 80%"
+                      ]
+                    },
+                    {
+                      "name": "get_next_task",
+                      "returns": "str",
+                      "description": "Get next task based on dependencies"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    
+    "phase_2": {
+      "name": "Baseline Model Development", 
+      "duration": "2-3 weeks",
+      "tasks": [
+        {
+          "id": "T2.1",
+          "name": "3D U-Net Baseline",
+          "description": "Implement baseline per White Paper Section 7.1",
+          "implementation": {
+            "type": "module",
+            "filename": "src/models/baseline_unet3d.py",
+            "code_template": {
+              "classes": [
+                {
+                  "name": "UNet3D",
+                  "description": "3D U-Net baseline achieving CSI > 0.32",
+                  "attributes": [
+                    "in_channels: int = 4  # radar, ir, wv, lightning",
+                    "num_thresholds: int = 6",
+                    "init_features: int = 32",
+                    "depth: int = 4"
+                  ],
+                  "methods": [
+                    {
+                      "name": "forward",
+                      "params": ["x: torch.Tensor"],
+                      "returns": "torch.Tensor",
+                      "implementation_notes": [
+                        "Input shape: (B, C, T, H, W) where T=12",
+                        "3D convolutions with kernel (3,5,5)",
+                        "Skip connections between encoder/decoder",
+                        "Output shape: (B, 6, H, W) - probability maps"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "hyperparameters": {
+            "optimizer": "AdamW",
+            "learning_rate": 1e-4,
+            "weight_decay": 0.01,
+            "batch_size": 8,
+            "gradient_clipping": 1.0,
+            "mixed_precision": true
+          }
+        },
+        {
+          "id": "T2.2",
+          "name": "Weighted Focal Loss",
+          "description": "Loss function from White Paper Section 5.4.1",
+          "implementation": {
+            "type": "module",
+            "filename": "src/losses/weighted_focal_loss.py",
+            "code_template": {
+              "classes": [
+                {
+                  "name": "WeightedFocalLoss",
+                  "attributes": [
+                    "alpha: List[float] = [1, 2, 5, 10, 25, 50]",
+                    "gamma: float = 2.0"
+                  ],
+                  "methods": [
+                    {
+                      "name": "forward",
+                      "params": ["pred: torch.Tensor", "target: torch.Tensor"],
+                      "returns": "torch.Tensor",
+                      "implementation_notes": [
+                        "Binary cross entropy base",
+                        "Apply focal term (1-pt)^gamma",
+                        "Weight by threshold rarity",
+                        "Handle class imbalance for rare 4-6 inch hail"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "T2.3",
+          "name": "Training Framework",
+          "description": "Training loop with all dev guide requirements",
+          "implementation": {
+            "type": "module", 
+            "filename": "src/training/trainer.py",
+            "code_template": {
+              "classes": [
+                {
+                  "name": "WeatherTrainer",
+                  "methods": [
+                    {
+                      "name": "train_epoch",
+                      "implementation_notes": [
+                        "Gradient accumulation for effective batch size",
+                        "Mixed precision with autocast",
+                        "Gradient clipping at 1.0",
+                        "Log to TensorBoard every 10 steps",
+                        "Save checkpoint if validation improves"
+                      ]
+                    },
+                    {
+                      "name": "validate",
+                      "returns": "Dict[str, float]",
+                      "implementation_notes": [
+                        "Compute CSI for each threshold",
+                        "Calculate AUC, POD, FAR",
+                        "Generate reliability diagrams",
+                        "Log all metrics to TensorBoard"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    
+    "phase_3": {
+      "name": "Hierarchical Vision Transformer Implementation",
+      "duration": "3-4 weeks",
+      "tasks": [
+        {
+          "id": "T3.1",
+          "name": "Swin Transformer Encoders",
+          "description": "Implement encoders per White Paper Section 5.3.1",
+          "implementation": {
+            "type": "module",
+            "filename": "src/models/encoders.py",
+            "code_template": {
+              "imports": [
+                "import torch",
+                "import torch.nn as nn",
+                "from timm.models.swin_transformer import SwinTransformer"
+              ],
+              "classes": [
+                {
+                  "name": "RadarEncoder",
+                  "description": "Swin encoder for radar reflectivity",
+                  "initialization": {
+                    "img_size": 256,
+                    "patch_size": 4,
+                    "in_chans": 1,
+                    "embed_dim": 96,
+                    "depths": "[2, 2, 18, 2]",
+                    "num_heads": "[4, 8, 16, 32]",
+                    "window_size": 8
+                  }
+                },
+                {
+                  "name": "SatelliteEncoder",
+                  "description": "Multi-channel satellite encoder",
+                  "initialization": {
+                    "img_size": 256,
+                    "patch_size": 4,
+                    "in_chans": 3,
+                    "channels": "['IR', 'WV', 'VIS']"
+                  }
+                },
+                {
+                  "name": "LightningEncoder",
+                  "description": "Temporal transformer for lightning",
+                  "initialization": {
+                    "d_model": 768,
+                    "nhead": 12,
+                    "num_layers": 6,
+                    "sequence_length": 12
+                  }
+                },
+                {
+                  "name": "EnvironmentEncoder",
+                  "description": "MLP for atmospheric parameters",
+                  "initialization": {
+                    "input_dim": 40,
+                    "hidden_dims": "[256, 512, 768]",
+                    "input_features": "['CAPE', 'CIN', 'SRH', 'Shear', 'LCL', 'LFC', 'EL']"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "T3.2",
+          "name": "Cross-Modal Fusion Module",
+          "description": "Fusion transformer per White Paper Section 5.3.2",
+          "implementation": {
+            "type": "module",
+            "filename": "src/models/fusion.py",
+            "code_template": {
+              "classes": [
+                {
+                  "name": "CrossModalFusion",
+                  "attributes": [
+                    "d_model: int = 768",
+                    "nhead: int = 12",
+                    "num_layers: int = 6",
+                    "dim_feedforward: int = 3072",
+                    "dropout: float = 0.1"
+                  ],
+                  "methods": [
+                    {
+                      "name": "forward",
+                      "params": ["modalities: Dict[str, torch.Tensor]"],
+                      "returns": "Tuple[torch.Tensor, torch.Tensor]",
+                      "implementation_notes": [
+                        "Stack modality tokens: [radar_cls, sat_cls, lightning_pooled, env]",
+                        "Apply 6 transformer encoder layers",
+                        "Extract attention weights for interpretability",
+                        "Return fused representation and attention weights"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "T3.3",
+          "name": "Probabilistic Decoder",
+          "description": "Spatial decoder per White Paper Section 5.3.3",
+          "implementation": {
+            "type": "module",
+            "filename": "src/models/decoder.py",
+            "code_template": {
+              "classes": [
+                {
+                  "name": "ProbabilisticDecoder",
+                  "methods": [
+                    {
+                      "name": "__init__",
+                      "params": ["num_thresholds: int = 6"],
+                      "implementation_notes": [
+                        "Project 768 -> 64*64*128",
+                        "ConvTranspose2d(128, 64, 4, stride=2)",
+                        "ConvTranspose2d(64, 32, 4, stride=2)",
+                        "Six Conv2d(32, 1, 1) heads for thresholds"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "T3.4",
+          "name": "Complete MultimodalWeatherTransformer",
+          "description": "Full model assembly",
+          "implementation": {
+            "type": "module",
+            "filename": "src/models/multimodal_weather_transformer.py",
+            "code_template": {
+              "classes": [
+                {
+                  "name": "MultimodalWeatherTransformer",
+                  "description": "Complete model achieving target metrics",
+                  "methods": [
+                    {
+                      "name": "forward",
+                      "implementation_notes": [
+                        "Encode each modality with respective encoder",
+                        "Fuse with cross-modal attention",
+                        "Decode to spatial probability maps",
+                        "Apply sigmoid for final probabilities",
+                        "Store attention weights if self.training"
+                      ]
+                    },
+                    {
+                      "name": "get_attention_analysis",
+                      "returns": "Dict[str, torch.Tensor]",
+                      "description": "Extract interpretable attention patterns"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    
+    "phase_4": {
+      "name": "Training Optimization & Experiments",
+      "duration": "2 weeks",
+      "tasks": [
+        {
+          "id": "T4.1",
+          "name": "Curriculum Learning Implementation",
+          "description": "Progressive training per White Paper Section 5.4.2",
+          "implementation": {
+            "type": "module",
+            "filename": "src/training/curriculum_scheduler.py",
+            "code_template": {
+              "classes": [
+                {
+                  "name": "CurriculumScheduler",
+                  "methods": [
+                    {
+                      "name": "get_stage",
+                      "params": ["epoch: int"],
+                      "returns": "dict",
+                      "implementation_notes": [
+                        "Weeks 1-2 (epochs 0-10): Focus on 1-2 inch hail",
+                        "Weeks 3-4 (epochs 11-20): Add 3 inch hail",
+                        "Weeks 5-6 (epochs 21-30): Include 4+ inch hail",
+                        "Weeks 7-8 (epochs 31-40): Full distribution",
+                        "Return sampling weights and loss scaling"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "T4.2",
+          "name": "Ablation Study Framework",
+          "description": "Systematic ablation per White Paper Section 7.3",
+          "implementation": {
+            "type": "script",
+            "filename": "experiments/ablation_study.py",
+            "experiments": [
+              {
+                "name": "modality_ablation",
+                "configs": {
+                  "radar_only": "CSI target: 0.31",
+                  "radar_satellite": "CSI target: 0.35 (+13%)",
+                  "radar_satellite_lightning": "CSI target: 0.37 (+6%)",
+                  "all_modalities": "CSI target: 0.39 (+5%)"
+                }
+              },
+              {
+                "name": "architecture_ablation",
+                "configs": {
+                  "3d_unet_baseline": "CSI: 0.32",
+                  "late_fusion": "CSI: 0.34",
+                  "cross_attention": "CSI: 0.39"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    
+    "phase_5": {
+      "name": "Interpretability & Analysis",
+      "duration": "1 week",
+      "tasks": [
+        {
+          "id": "T5.1",
+          "name": "Attention Analysis Module",
+          "description": "Interpretability per White Paper Section 6.2",
+          "implementation": {
+            "type": "module",
+            "filename": "src/interpretability/attention_analyzer.py",
+            "code_template": {
+              "functions": [
+                {
+                  "name": "analyze_attention",
+                  "params": ["model: nn.Module", "inputs: dict"],
+                  "returns": "dict",
+                  "implementation_notes": [
+                    "Extract cross-modal attention weights",
+                    "Compute modality importance scores",
+                    "Project attention to spatial grid",
+                    "Generate temporal evolution plots",
+                    "Identify which modality matters when"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "T5.2",
+          "name": "Integrated Gradients Implementation",
+          "description": "Feature attribution per White Paper Section 6.2.2",
+          "implementation": {
+            "type": "module",
+            "filename": "src/interpretability/integrated_gradients.py",
+            "code_template": {
+              "functions": [
+                {
+                  "name": "integrated_gradients",
+                  "params": ["model", "inputs", "baseline", "steps: int = 50"],
+                  "implementation_notes": [
+                    "Interpolate between baseline and input",
+                    "Compute gradients at each step",
+                    "Integrate along path",
+                    "Return attribution maps for each modality"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    
+    "phase_6": {
+      "name": "Evaluation & Metrics",
+      "duration": "1 week",
+      "tasks": [
+        {
+          "id": "T6.1",
+          "name": "Comprehensive Metrics Suite",
+          "description": "All metrics from White Paper Section 7.1",
+          "implementation": {
+            "type": "module",
+            "filename": "src/evaluation/weather_metrics.py",
+            "code_template": {
+              "classes": [
+                {
+                  "name": "WeatherMetrics",
+                  "methods": [
+                    {
+                      "name": "critical_success_index",
+                      "params": ["pred", "obs", "threshold"],
+                      "returns": "float",
+                      "targets": {
+                        "1-2_inch": "> 0.35",
+                        "3-4_inch": "> 0.20", 
+                        "5-6_inch": "> 0.10"
+                      }
+                    },
+                    {
+                      "name": "performance_diagram",
+                      "description": "Generate performance diagram plot"
+                    },
+                    {
+                      "name": "reliability_diagram",
+                      "description": "Calibration analysis",
+                      "targets": {
+                        "brier_skill_score": "> 0.28",
+                        "reliability": "< 0.02",
+                        "resolution": "> 0.30"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "T6.2",
+          "name": "Case Study Validation",
+          "description": "Validate on historical events",
+          "case_studies": [
+            {
+              "name": "Moore_OK_EF5_2013",
+              "expected_results": {
+                "hail_probability_2_inch": "> 95%",
+                "spatial_accuracy": "within 10km",
+                "lead_time": "45 minutes"
+              }
+            },
+            {
+              "name": "Texas_Panhandle_2024",
+              "expected_results": {
+                "hail_size_prediction": "4-5 inch",
+                "confidence": "> 82%"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    
+    "phase_7": {
+      "name": "Deployment & Production",
+      "duration": "1 week",
+      "tasks": [
+        {
+          "id": "T7.1",
+          "name": "Real-Time Pipeline",
+          "description": "Operational deployment per White Paper Section 6.3",
+          "implementation": {
+            "type": "module",
+            "filename": "src/deployment/realtime_pipeline.py",
+            "pipeline_config": {
+              "ingestion": {
+                "nexrad_aws": {
+                  "frequency": "5min",
+                  "latency": "<30s"
+                },
+                "goes_noaa": {
+                  "frequency": "1min",
+                  "latency": "<60s"
+                }
+              },
+              "processing": {
+                "stages": ["quality_control", "alignment", "inference"],
+                "timeouts": [10, 20, 30],
+                "total_latency": "<90s"
+              }
+            }
+          }
+        },
+        {
+          "id": "T7.2",
+          "name": "Gradio Dashboard",
+          "description": "Interactive interface per dev guide",
+          "implementation": {
+            "type": "module",
+            "filename": "src/deployment/dashboard.py",
+            "components": [
+              "File upload for radar/satellite",
+              "Real-time data fetching",
+              "Environmental parameter inputs",
+              "Probability map visualization",
+              "Attention weight display",
+              "SHAP/GradCAM explanations",
+              "45-minute forecast animation"
+            ]
+          }
+        },
+        {
+          "id": "T7.3",
+          "name": "Model Optimization",
+          "description": "Production optimization",
+          "implementation": {
+            "optimizations": [
+              "TorchScript conversion",
+              "ONNX export with optimization",
+              "INT8 quantization analysis",
+              "Batch inference optimization"
+            ],
+            "performance_targets": {
+              "inference_time": "< 87ms",
+              "memory_usage": "< 14.2GB",
+              "throughput": "> 115 predictions/second"
+            }
+          }
+        }
+      ]
+    },
+    
+    "phase_8": {
+      "name": "Documentation & Educational Content",
+      "duration": "1 week",
+      "tasks": [
+        {
+          "id": "T8.1",
+          "name": "Blog Series Creation",
+          "posts": [
+            {
+              "number": 1,
+              "title": "Transformers Meet Radar: Why Attention Matters for Weather",
+              "content_requirements": [
+                "Problem scale: $10-15B annual impact",
+                "Traditional vs transformer approaches",
+                "Compelling data visualizations",
+                "Project overview with 45-min lead time goal"
+              ]
+            },
+            {
+              "number": 2,
+              "title": "The Alignment Problem: How Attention Solves It",
+              "content_requirements": [
+                "Different sensor characteristics",
+                "Traditional alignment challenges",
+                "How cross-attention learns alignment",
+                "Code examples with attention weights"
+              ]
+            },
+            {
+              "number": 3,
+              "title": "What Each Sensor Sees: Ablation Results",
+              "content_requirements": [
+                "Modality contribution table",
+                "Radar: +31% baseline",
+                "Satellite: +13% improvement",
+                "Lightning: +6% additional",
+                "Environment: +5% final boost"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  
+  "testing_requirements": {
+    "coverage": {
+      "minimum": "80%",
+      "target": "90%",
+      "enforcement": "pre-commit hook"
+    },
+    "test_types": {
+      "unit": {
+        "structure": "tests/unit/test_*.py",
+        "framework": "pytest",
+        "mandatory_cases": [
+          "happy_path",
+          "edge_cases",
+          "error_handling",
+          "performance"
+        ]
+      },
+      "integration": {
+        "structure": "tests/integration/",
+        "scenarios": [
+          "end_to_end_prediction",
+          "multi_gpu_training",
+          "api_functionality"
+        ]
+      },
+      "performance": {
+        "benchmarks": {
+          "inference_time": "< 100ms",
+          "memory_usage": "< 32GB",
+          "throughput": "> 10 samples/second"
+        }
+      }
+    }
+  },
+  
+  "code_standards": {
+    "file_header": "Task ID: {task_id}\nModule: {module}\nDescription: {description}\nAuthor: {author}\nDate Created: {date}\nLast Modified: {date}",
+    "imports": "Group by standard library, third-party, local",
+    "type_hints": "Required for all functions",
+    "docstrings": "Google style required",
+    "linting": {
+      "flake8": "Max line length 100",
+      "black": "Format all code",
+      "pre-commit": "Run all checks"
+    }
+  },
+  
+  "git_workflow": {
+    "branch_naming": "task/T{X.Y}-{description}",
+    "commit_format": "T{X.Y}: Clear description of change",
+    "pr_template": "See dev guide section 9.2",
+    "review_checklist": [
+      "Matches JSON spec exactly",
+      "Tests for every method",
+      "Works on different hardware",
+      "Maintainable in 6 months",
+      "No security issues"
+    ]
+  },
+  
+  "deliverables": {
+    "models": {
+      "checkpoints": [
+        "baseline_unet3d_csi_0.32.pth",
+        "swin_radar_only_csi_0.31.pth",
+        "multimodal_transformer_csi_0.39.pth",
+        "production_optimized.onnx"
+      ]
+    },
+    "metrics": {
+      "final_performance": {
+        "csi_1_2_inch": 0.39,
+        "csi_3_4_inch": 0.24,
+        "csi_5_6_inch": 0.13,
+        "pod": 0.85,
+        "far": 0.32,
+        "auc": 0.91,
+        "lead_time_minutes": 45
+      }
+    },
+    "documentation": [
+      "README.md",
+      "API_REFERENCE.md", 
+      "ARCHITECTURE.md",
+      "DEPLOYMENT_GUIDE.md",
+      "10_blog_posts/",
+      "5_tutorial_notebooks/"
+    ]
+  },
+  
+  "success_criteria": {
+    "technical": {
+      "model_performance": {
+        "CSI_1_2_inch": "> 0.35",
+        "CSI_3_4_inch": "> 0.20",
+        "CSI_5_6_inch": "> 0.10",
+        "AUC_all": "> 0.85",
+        "BSS": "> 0.25",
+        "lead_time": "> 40 minutes"
+      },
+      "computational": {
+        "inference_time": "< 100ms",
+        "gpu_memory": "< 16GB",
+        "energy_usage": "< 200W average"
+      }
+    },
+    "impact": {
+      "economic_benefit": "$1B+ annual savings",
+      "lives_saved": "100+ annually",
+      "warning_improvement": "2x current lead time"
+    }
+  }
+}

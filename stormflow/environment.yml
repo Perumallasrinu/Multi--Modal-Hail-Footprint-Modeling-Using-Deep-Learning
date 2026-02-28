@@ -1,0 +1,21 @@
+name: stormflow
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - pandas
+  - xarray
+  - h5py
+  - dask
+  - pyproj
+  - matplotlib
+  - scipy
+  - eccodes
+  - cfgrib
+  - pip
+  - pip:
+      - typer
+      - rich
+      - fsspec
+      - s3fs

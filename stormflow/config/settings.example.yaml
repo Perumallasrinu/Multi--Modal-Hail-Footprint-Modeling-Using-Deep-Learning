@@ -1,0 +1,8 @@
+sevir:
+  s3_bucket: s3://sevir
+  root: data/sevir
+  catalog: data/SEVIR_CATALOG.csv
+mrms:
+  s3_bucket: s3://noaa-mrms-pds
+  ncep_http: https://mrms.ncep.noaa.gov/data
+  root: data/mrms

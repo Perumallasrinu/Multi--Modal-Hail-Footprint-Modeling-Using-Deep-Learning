@@ -1,0 +1,184 @@
+========================================================================
+STORMFLOW STUDENT PACKAGE - CONTENTS MANIFEST
+========================================================================
+
+Package Name: stormflow-student-package
+Version: 1.0
+Created: October 2025
+Total Size: 39 MB (notebooks + utilities)
+Expected Size After Data Download: ~10-15 GB
+
+========================================================================
+INCLUDED NOTEBOOKS (10 total)
+========================================================================
+
+✓ 00_Quickstart_Smoke.ipynb
+   - Quick setup verification test
+   - Size: 16 KB
+
+✓ 01_SEVIR_Catalog_Filter_and_Sync.ipynb
+   - SEVIR dataset exploration and event filtering
+   - Size: 232 KB
+
+✓ 02_SEVIR_VIL_Read_and_Visualize.ipynb
+   - Reading and visualizing radar (VIL) data
+   - Size: 7.6 KB
+
+✓ 03_MRMS_Browse_Download_Plot.ipynb
+   - MRMS radar data download and processing
+   - Size: 82 KB
+
+✓ 04_Fuse_SEVIR_and_MRMS.ipynb
+   - ConvLSTM nowcasting model (spatiotemporal RNN)
+   - Size: 229 KB
+
+✓ 05_Baseline_Nowcasting_VIL_PyTorch.ipynb
+   - 3D CNN baseline model
+   - Size: 733 KB
+
+✓ 06_Multimodal_Nowcasting_SEVIR.ipynb
+   - Multimodal learning (VIL + IR069 + IR107 satellite)
+   - Configurable dataset sizes (SMALL/MEDIUM/LARGE)
+   - Size: 1.2 MB
+
+✓ 07_Synthetic_Radar_ABI_GLM_to_VIL.ipynb
+   - Satellite → radar synthesis with U-Net
+   - Size: 1.8 MB
+
+✓ 07_A_Advanced_Synthetic_Radar.ipynb
+   - Advanced U-Net with perceptual loss and 384×384 resolution
+   - Size: 2.0 MB
+
+✓ 08_Verification_Metrics.ipynb
+   - Meteorological verification metrics (POD, CSI, SUCR, BIAS)
+   - Size: 1.9 KB
+
+========================================================================
+DOCUMENTATION
+========================================================================
+
+✓ README.md (8.5 KB)
+   - Comprehensive setup guide
+   - Learning path recommendations
+   - Troubleshooting section
+   - Dataset information
+   - Expected results and performance
+
+✓ SETUP_GUIDE.txt (This file)
+   - Quick start instructions
+   - Step-by-step setup process
+   - Common issues and fixes
+
+✓ requirements.txt (552 bytes)
+   - Python package dependencies
+   - Version specifications
+
+✓ notebooks/modelinfo.md (18 KB)
+   - Detailed model architecture comparisons
+   - Performance benchmarks
+   - Teaching notes
+
+✓ data/README.md
+   - Data directory documentation
+   - Download instructions
+   - Troubleshooting
+
+========================================================================
+CODE & UTILITIES
+========================================================================
+
+✓ utils/utils.py (3.7 KB)
+   - Helper functions for notebooks
+   - Data loading utilities
+   - Visualization helpers
+
+✓ data/SEVIR_CATALOG.csv
+   - SEVIR event metadata catalog
+   - Pre-included to avoid initial download
+
+========================================================================
+FOLDER STRUCTURE
+========================================================================
+
+stormflow-student-package/
+├── README.md                           [8.5 KB]
+├── SETUP_GUIDE.txt                     [Quick reference]
+├── PACKAGE_CONTENTS.txt                [This file]
+├── requirements.txt                    [Dependencies]
+├── notebooks/                          [10 notebooks]
+│   ├── 00_Quickstart_Smoke.ipynb
+│   ├── 01_SEVIR_Catalog_Filter_and_Sync.ipynb
+│   ├── 02_SEVIR_VIL_Read_and_Visualize.ipynb
+│   ├── 03_MRMS_Browse_Download_Plot.ipynb
+│   ├── 04_Fuse_SEVIR_and_MRMS.ipynb
+│   ├── 05_Baseline_Nowcasting_VIL_PyTorch.ipynb
+│   ├── 06_Multimodal_Nowcasting_SEVIR.ipynb
+│   ├── 07_Synthetic_Radar_ABI_GLM_to_VIL.ipynb
+│   ├── 07_A_Advanced_Synthetic_Radar.ipynb
+│   ├── 08_Verification_Metrics.ipynb
+│   └── modelinfo.md
+├── utils/                              [Helper code]
+│   └── utils.py
+└── data/                               [Data directory]
+    ├── README.md
+    └── SEVIR_CATALOG.csv               [Pre-included]
+
+========================================================================
+WHAT'S NOT INCLUDED (Auto-downloaded by notebooks)
+========================================================================
+
+The following will be downloaded automatically when you run the notebooks:
+
+- VIL radar data (~4-10 GB depending on dataset size chosen)
+- IR069 satellite data (~2-5 GB)
+- IR107 satellite data (~2-5 GB)
+
+Total expected download: 10-20 GB (configurable in notebooks)
+
+========================================================================
+SYSTEM REQUIREMENTS
+========================================================================
+
+Software:
+- Python 3.8 or higher
+- Jupyter Notebook
+- See requirements.txt for package dependencies
+
+Hardware (Minimum):
+- 8 GB RAM
+- CPU (GPU optional but recommended)
+- 15 GB free disk space
+
+Hardware (Recommended):
+- 16 GB RAM
+- NVIDIA GPU with 6+ GB VRAM
+- 30 GB free disk space
+
+========================================================================
+GETTING STARTED
+========================================================================
+
+1. Install dependencies: pip install -r requirements.txt
+2. Launch Jupyter: jupyter notebook
+3. Start with: notebooks/00_Quickstart_Smoke.ipynb
+4. Follow learning path in README.md
+
+========================================================================
+SUPPORT
+========================================================================
+
+- Documentation: See README.md
+- Technical issues: Check troubleshooting section
+- Questions: Ask your instructor (if provided for a course)
+
+========================================================================
+LICENSE & ATTRIBUTION
+========================================================================
+
+Notebooks: Educational use
+SEVIR Dataset: CC BY-NC-SA 4.0 (MIT Lincoln Laboratory)
+
+Cite SEVIR paper if publishing results:
+https://arxiv.org/abs/2006.09462
+
+========================================================================
